@@ -1,0 +1,19 @@
+{
+  "cliente": "Sr. Leandro",
+  "data": "18/11/2026",
+  "descricao_servico": "Drenagem — fornecimento de material, execução e mão de obra, incluindo hora máquina e topografia.",
+  "unidade": "m",
+  "quantidade": 850,
+  "valor_unitario": 83.0,
+  "valor_total": 70550.0,
+  "materiais": [
+    "600 m de dreno de 100 mm",
+    "50 m de dreno de 160 mm",
+    "200 m de cano de 150 mm (branco)",
+    "4 manilhas com tampa de 60 cm",
+    "5 carradas de brita bruta",
+    "650 m de manta geotêxtil",
+    "Manta Bidim para combinar com a brita"
+  ],
+  "nome_arquivo": "Orcamento_Drenagem_Sr_Leandro"
+}
