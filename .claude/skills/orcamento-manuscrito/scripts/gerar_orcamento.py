@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """
-Gera orçamento em DOCX (editável) e PDF no modelo fixo da empresa.
+Gera orçamento em DOCX (editável) e PDF no modelo padrão.
+Antes de usar, preencha EMPRESA e TELEFONE (e, se quiser, coloque uma logo em assets/logo.png).
 
 Uso:
     python gerar_orcamento.py dados.json [pasta_saida]
 
 JSON de entrada (valores numéricos com ponto decimal, ex.: 83.0):
 {
-  "cliente": "Sr. Leandro",
-  "data": "18/11/2026",
-  "descricao_servico": "Drenagem — ...",   (caso de um único serviço)
+  "cliente": "Cliente Exemplo",
+  "data": "01/01/2026",
+  "descricao_servico": "Serviço — ...",   (caso de um único serviço)
   "unidade": "m",
   "quantidade": 850,
   "valor_unitario": 83.0,
   "valor_total": 70550.0,                  (opcional; se diferente do cálculo, o cálculo prevalece e um aviso é impresso)
-  "materiais": ["600 m de dreno de 100 mm", "..."],   (opcional)
-  "nome_arquivo": "Orcamento_Drenagem_Sr_Leandro"     (opcional)
+  "materiais": ["Material A", "..."],   (opcional)
+  "nome_arquivo": "Orcamento_Exemplo"     (opcional)
 }
 
 Para mais de um serviço, use "itens": [{"descricao", "unidade", "quantidade", "valor_unitario", "valor_total"?}, ...]
@@ -35,11 +36,12 @@ from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Logo opcional: se o arquivo não existir, o cabeçalho sai sem imagem.
 LOGO = os.path.join(SKILL_DIR, "assets", "logo.png")
 
-# ---------- Dados fixos da empresa (cabeçalho e rodapé) ----------
-EMPRESA = "IMPÉRIO CONSTRUTORA"
-TELEFONE = "(74) 9 9148-0635"
+# ---------- Dados da empresa (preencher antes de usar; vazios = não aparecem) ----------
+EMPRESA = ""
+TELEFONE = ""
 RODAPE_VALIDADE = "Proposta válida conforme condições acordadas com o cliente."
 
 NAVY = RGBColor(0x1F, 0x2B, 0x4D)
@@ -150,10 +152,11 @@ def build_docx(path, dados, itens, total):
     run(fp, RODAPE_VALIDADE, size=7.5, color=LIGHT_GREY)
 
     # Logo (cabeçalho fixo)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_after = Pt(6)
-    p.add_run().add_picture(LOGO, width=Mm(150))
+    if os.path.isfile(LOGO):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(6)
+        p.add_run().add_picture(LOGO, width=Mm(150))
 
     para(doc, "ORÇAMENTO DE SERVIÇOS", bold=True, size=18, color=NAVY, before=4, after=4)
     p = para(doc)
@@ -216,11 +219,13 @@ def build_docx(path, dados, itens, total):
     cell_text(c1, brl(total), bold=True, size=17, color=NAVY, align=WD_ALIGN_PARAGRAPH.RIGHT)
 
     # Assinatura fixa
-    para(doc, EMPRESA, bold=True, size=11, color=NAVY, before=10)
-    para(doc, TELEFONE, size=9.5)
+    if EMPRESA:
+        para(doc, EMPRESA, bold=True, size=11, color=NAVY, before=10)
+    if TELEFONE:
+        para(doc, TELEFONE, size=9.5)
 
     doc.core_properties.title = f"Orçamento - {dados['cliente']}"
-    doc.core_properties.author = EMPRESA
+    doc.core_properties.author = EMPRESA or "Orçamento"
     doc.save(path)
 
 
